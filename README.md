@@ -10,7 +10,7 @@ Alle Vertragsdaten bleiben lokal in Home Assistant (`/config/.storage/vertraege.
 |---|---|
 | `custom_components/vertraege/` | Die Integration: speichert die Verträge, stellt Sensoren und die Dashboard-Karte bereit |
 | `dashboard.yaml` | Die Dashboard-Konfiguration zum Einfügen |
-| `optional/art_deco_theme.yaml` | Optionales Theme, damit auch die HA-Leiste schwarz-gold wird |
+| `optional/art_deco_theme.yaml` | Optionales Theme für ganz Home Assistant (siehe Abschnitt 6) |
 
 ## 1. Installation über HACS
 
@@ -39,6 +39,24 @@ Danach einmal den Browser neu laden (Strg + F5), damit die Karte geladen wird.
 ## 5. Personen
 
 Die Auswahl „Bezahlt von“ nimmt automatisch alle Personen aus Einstellungen → Personen, dazu die Option „Gemeinsam“.
+
+## 6. Optional: Art-Deco-Theme für ganz Home Assistant
+
+Das Dashboard bringt sein Art-Deco-Design selbst mit. Wenn du möchtest, dass auch der Rest von Home Assistant schwarz-gold aussieht (Seitenleiste, Kopfzeile, Einstellungen und alle anderen Dashboards), kannst du zusätzlich das mitgelieferte Theme einrichten. HACS installiert es nicht automatisch, das geht einmalig von Hand:
+
+1. Lege in Home Assistant den Ordner `/config/themes/` an, falls es ihn noch nicht gibt (zum Beispiel mit dem Add-on **Studio Code Server** oder **Samba share**).
+2. Kopiere [`optional/art_deco_theme.yaml`](optional/art_deco_theme.yaml) aus diesem Repository in diesen Ordner.
+3. Trage in `/config/configuration.yaml` Folgendes ein. Steht dort schon ein Abschnitt `frontend:`, ergänze nur die Zeile `themes:`.
+   ```yaml
+   frontend:
+     themes: !include_dir_merge_named themes
+   ```
+4. Home Assistant neu starten.
+5. Unten links auf deinen Namen (Profil) klicken und bei **Design** das Theme **Art Deco** wählen.
+
+Das Theme gilt pro Benutzer und Gerät. Soll es für alle Benutzer gelten, kannst du es mit der Aktion `frontend.set_theme` (Entwicklerwerkzeuge → Aktionen, `name: Art Deco`) als Standard setzen.
+
+**Eigene Farben:** In der Datei `art_deco_theme.yaml` kannst du die Farbwerte anpassen, zum Beispiel `primary-color` für das Gold oder `primary-background-color` für den Hintergrund. Danach in den Entwicklerwerkzeugen → Aktionen `frontend.reload_themes` ausführen, ein Neustart ist nicht nötig.
 
 ## Neu in Version 1.1.0
 

@@ -1,0 +1,22 @@
+# Optionales Theme, damit auch die Home-Assistant-Leiste schwarz-gold wird.
+# Datei nach /config/themes/ kopieren und in configuration.yaml eintragen:
+#   frontend:
+#     themes: !include_dir_merge_named themes
+# Danach neu starten und im Profil das Theme "Art Deco" wählen.
+Art Deco:
+  primary-color: "#c8a96e"
+  accent-color: "#c8a96e"
+  app-header-background-color: "#0a0a0a"
+  app-header-text-color: "#efe8da"
+  app-header-edit-background-color: "#17150f"
+  primary-background-color: "#0a0a0a"
+  secondary-background-color: "#121212"
+  card-background-color: "#121212"
+  primary-text-color: "#efe8da"
+  secondary-text-color: "#9b9384"
+  sidebar-background-color: "#0a0a0a"
+  sidebar-text-color: "#efe8da"
+  sidebar-icon-color: "#9b9384"
+  sidebar-selected-icon-color: "#c8a96e"
+  sidebar-selected-text-color: "#c8a96e"
+  divider-color: "#2b2924"

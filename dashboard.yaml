@@ -1,0 +1,9 @@
+# Verträge-Dashboard
+# Einfügen unter: Dashboard öffnen > Stift (Bearbeiten) > ⋮ > Raw-Konfigurationseditor
+views:
+  - title: Verträge
+    path: vertraege
+    icon: mdi:file-document-multiple-outline
+    type: panel
+    cards:
+      - type: custom:vertraege-card

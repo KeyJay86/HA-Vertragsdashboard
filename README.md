@@ -1,0 +1,107 @@
+# Verträge-Dashboard für Home Assistant
+
+Version 1.1.0 · getestet mit Home Assistant 2026.2 · benötigt mindestens 2024.7
+
+Ein Dashboard im Art-Deco-Stil (Schwarz und Gold) für alle laufenden Verträge: Versicherungen, Energie, Telefon & Internet, Hobbys & Sport. Mit Laufzeiten, Kündigungsfristen, Kosten pro Monat und Jahr und der Angabe, wer bezahlt.
+
+Alle Vertragsdaten bleiben lokal in Home Assistant (`/config/.storage/vertraege.data`). Dieses Repository enthält nur den Programmcode, keine Daten.
+
+| Datei / Ordner | Zweck |
+|---|---|
+| `custom_components/vertraege/` | Die Integration: speichert die Verträge, stellt Sensoren und die Dashboard-Karte bereit |
+| `dashboard.yaml` | Die Dashboard-Konfiguration zum Einfügen |
+| `optional/art_deco_theme.yaml` | Optionales Theme, damit auch die HA-Leiste schwarz-gold wird |
+
+## 1. Installation über HACS
+
+Voraussetzung: [HACS](https://hacs.xyz/docs/use/) ist in Home Assistant installiert.
+
+1. HACS öffnen → oben rechts ⋮ → **Benutzerdefinierte Repositories**.
+2. Repository: `https://github.com/KeyJay86/HA-Vertragsdashboard`, Typ: **Integration** → **Hinzufügen**.
+3. In HACS nach „Verträge“ suchen → **Herunterladen**.
+
+## 2. Home Assistant neu starten
+
+Einstellungen → System → oben rechts Ein/Aus-Symbol → **Home Assistant neu starten**.
+
+## 3. Integration hinzufügen
+
+Einstellungen → Geräte & Dienste → **Integration hinzufügen** → nach „Verträge“ suchen → **Absenden**.
+Danach einmal den Browser neu laden (Strg + F5), damit die Karte geladen wird.
+
+## 4. Dashboard anlegen
+
+1. Einstellungen → Dashboards → **Dashboard hinzufügen** → „Neues Dashboard von Grund auf“.
+2. Titel `Verträge`, Symbol z. B. `mdi:file-document-multiple-outline` → **Erstellen**.
+3. Das neue Dashboard in der Seitenleiste öffnen → Stift (Bearbeiten) → ⋮ → **Raw-Konfigurationseditor**.
+4. Den Inhalt von `dashboard.yaml` komplett einfügen → **Speichern** → Bearbeiten beenden.
+
+## 5. Personen
+
+Die Auswahl „Bezahlt von“ nimmt automatisch alle Personen aus Einstellungen → Personen, dazu die Option „Gemeinsam“.
+
+## Neu in Version 1.1.0
+
+- **Vertragsart:** 1-Jahres-Vertrag, 2-Jahres-Vertrag, ohne Mindestlaufzeit, Kalenderjahr oder sonstige Laufzeit. Das Ende der Mindestlaufzeit wird aus „Abgeschlossen am“ berechnet.
+- **Versicherungen:** Haken für mitversicherte Ehepartner/in, Lebenspartner/in und Kinder, auf der Kachel sichtbar.
+- **Energie:** Arbeitspreis in ct/kWh und Grundpreis pro Monat, auf der Kachel sichtbar.
+- **Telefon & Internet:** Download, Upload und Datenvolumen, auf der Kachel sichtbar.
+- Bestehende Verträge bleiben erhalten und erscheinen als „Sonstige Laufzeit“. Die neuen Angaben kannst du über „Bearbeiten“ ergänzen.
+
+## Bedienung
+
+- Mit dem runden **+** unten rechts legst du einen Vertrag an.
+- Ein Klick auf einen Vertrag öffnet die Details, dort kannst du ihn bearbeiten oder löschen (Löschen fragt einmal nach).
+- Oben filterst du nach Person, die Summen passen sich an.
+- Unten: **Daten exportieren** speichert alle Verträge als JSON-Datei. **Daten importieren** (nur für Administratoren) ersetzt alle Verträge durch eine solche Datei.
+
+## Sensoren für Automationen
+
+| Sensor | Inhalt |
+|---|---|
+| `sensor.vertraege_kosten_monat` | Gesamtkosten pro Monat, Attribute pro Person und Bereich |
+| `sensor.vertraege_kosten_jahr` | Gesamtkosten pro Jahr |
+| `sensor.vertraege_anzahl` | Anzahl der Verträge |
+| `sensor.vertraege_naechste_frist` | Datum der nächsten Kündigungsfrist, Attribute `vertrag`, `anbieter`, `tage` |
+
+Beispiel für eine Erinnerung 30 Tage vor der nächsten Frist (Automation in YAML):
+
+```yaml
+alias: Vertrag kündigen – Erinnerung
+triggers:
+  - trigger: time
+    at: "09:00:00"
+conditions:
+  - condition: template
+    value_template: "{{ state_attr('sensor.vertraege_naechste_frist', 'tage') == 30 }}"
+actions:
+  - action: notify.notify
+    data:
+      message: >
+        In 30 Tagen endet die Kündigungsfrist für
+        {{ state_attr('sensor.vertraege_naechste_frist', 'vertrag') }}.
+```
+
+## Datensicherung
+
+Die Verträge liegen in `/config/.storage/vertraege.data` und sind damit in jedem normalen Home-Assistant-Backup enthalten.
+Zusätzlich kannst du jederzeit über **Daten exportieren** eine eigene Sicherung speichern.
+
+## Update
+
+HACS zeigt neue Versionen unter Einstellungen → Updates an. **Aktualisieren** klicken, Home Assistant neu starten und den Browser mit Strg + F5 neu laden. Die Daten bleiben erhalten.
+
+## Entfernen
+
+Integration unter Geräte & Dienste löschen, Dashboard löschen, in HACS **Entfernen** wählen, neu starten.
+Die Datei `/config/.storage/vertraege.data` bleibt bestehen, bis du sie selbst löschst.
+
+## Sicherheit und Datenschutz
+
+- Alles läuft lokal. Schriften und Symbole sind im Paket enthalten, es werden keine externen Server aufgerufen.
+- Lesen und Bearbeiten ist für alle angemeldeten Home-Assistant-Benutzer möglich, der Import nur für Administratoren.
+- Alle Eingaben werden auf dem Server geprüft (Felder, Längen, Datumsformat, Beträge); Texte werden in der Karte maskiert ausgegeben.
+
+## Lizenzen
+
+Schriften Federo und Raleway: SIL Open Font License 1.1 (Lizenztexte in `www/fonts/`).

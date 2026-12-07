@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Contracts",
+        "description": "Sets up the contract overview. Afterwards the card custom:vertraege-card is available for your dashboard."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "The contracts integration is already set up."
+    }
+  }
+}

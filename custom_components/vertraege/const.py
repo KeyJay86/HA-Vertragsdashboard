@@ -1,7 +1,7 @@
 """Konstanten für die Verträge-Integration."""
 
 DOMAIN = "vertraege"
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 
 STORAGE_KEY = "vertraege.data"
 STORAGE_VERSION = 1

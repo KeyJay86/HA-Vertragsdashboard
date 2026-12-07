@@ -1,6 +1,6 @@
 # Verträge-Dashboard für Home Assistant
 
-Version 1.2.0 · getestet mit Home Assistant 2026.2 · benötigt mindestens 2024.7
+Version 1.2.1 · getestet mit Home Assistant 2026.2 · benötigt mindestens 2024.7
 
 Ein Dashboard im Art-Deco-Stil (Schwarz und Gold) für alle laufenden Verträge: Versicherungen, Energie, Telefon & Internet, Hobbys & Sport und Sonstiges. Mit Laufzeiten, Kündigungsfristen, Kosten pro Monat und Jahr und der Angabe, wer bezahlt.
 
@@ -66,9 +66,16 @@ Das Dashboard bringt sein Art-Deco-Design selbst mit. Wenn du möchtest, dass au
 4. Home Assistant neu starten.
 5. Unten links auf deinen Namen (Profil) klicken und bei **Design** das Theme **Art Deco** wählen.
 
-Das Theme gilt pro Benutzer und Gerät. Soll es für alle Benutzer gelten, kannst du es mit der Aktion `frontend.set_theme` (Entwicklerwerkzeuge → Aktionen, `name: Art Deco`) als Standard setzen.
+Das Theme schaltet Home Assistant automatisch auf den dunklen Modus. Es gilt pro Benutzer und Gerät. Soll es für alle Benutzer gelten, kannst du es mit der Aktion `frontend.set_theme` (Entwicklerwerkzeuge → Aktionen, `name: Art Deco`) als Standard setzen.
 
 **Eigene Farben:** In der Datei `art_deco_theme.yaml` kannst du die Farbwerte anpassen, zum Beispiel `primary-color` für das Gold oder `primary-background-color` für den Hintergrund. Danach in den Entwicklerwerkzeugen → Aktionen `frontend.reload_themes` ausführen, ein Neustart ist nicht nötig.
+
+## Neu in Version 1.2.1
+
+- **Theme:** Basiert jetzt auf dem dunklen Standard-Design von Home Assistant. Eingabefelder, Auswahllisten und Dialoge sind dunkel und gut lesbar. Wer das Theme schon nutzt, ersetzt die Datei `art_deco_theme.yaml` durch die neue und führt `frontend.reload_themes` aus.
+- **Kacheln:** Lange Hinweise zur Kündigungsfrist brechen sauber um, statt die Kachel zu verschieben, vor allem auf dem Handy.
+- **Übersicht:** Die Hinweise in der Fristenliste stehen auf dem Handy unter dem Vertrag, die Kosten pro Person sind mittig angeordnet.
+- „Monatlich kündbar, Frist keine“ heißt jetzt „Jederzeit kündbar“.
 
 ## Neu in Version 1.2.0
 

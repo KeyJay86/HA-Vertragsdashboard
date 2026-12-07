@@ -1,22 +1,45 @@
-# Optionales Theme, damit auch die Home-Assistant-Leiste schwarz-gold wird.
+# Optionales Theme, damit ganz Home Assistant schwarz-gold aussieht.
 # Datei nach /config/themes/ kopieren und in configuration.yaml eintragen:
 #   frontend:
 #     themes: !include_dir_merge_named themes
 # Danach neu starten und im Profil das Theme "Art Deco" wählen.
+#
+# Das Theme baut auf dem dunklen Standard-Design von Home Assistant auf
+# (nur "modes: dark"). Dadurch sind auch Eingabefelder, Auswahllisten,
+# Dialoge und der Code-Editor dunkel und gut lesbar.
 Art Deco:
-  primary-color: "#c8a96e"
-  accent-color: "#c8a96e"
-  app-header-background-color: "#0a0a0a"
-  app-header-text-color: "#efe8da"
-  app-header-edit-background-color: "#17150f"
-  primary-background-color: "#0a0a0a"
-  secondary-background-color: "#121212"
-  card-background-color: "#121212"
-  primary-text-color: "#efe8da"
-  secondary-text-color: "#9b9384"
-  sidebar-background-color: "#0a0a0a"
-  sidebar-text-color: "#efe8da"
-  sidebar-icon-color: "#9b9384"
-  sidebar-selected-icon-color: "#c8a96e"
-  sidebar-selected-text-color: "#c8a96e"
-  divider-color: "#2b2924"
+  modes:
+    dark:
+      primary-color: "#c8a96e"
+      accent-color: "#c8a96e"
+      app-header-background-color: "#0a0a0a"
+      app-header-text-color: "#efe8da"
+      app-header-edit-background-color: "#17150f"
+      primary-background-color: "#0a0a0a"
+      secondary-background-color: "#121212"
+      card-background-color: "#121212"
+      ha-card-background: "#121212"
+      primary-text-color: "#efe8da"
+      secondary-text-color: "#9b9384"
+      text-primary-color: "#0a0a0a"
+      sidebar-background-color: "#0a0a0a"
+      sidebar-text-color: "#efe8da"
+      sidebar-icon-color: "#9b9384"
+      sidebar-selected-icon-color: "#c8a96e"
+      sidebar-selected-text-color: "#c8a96e"
+      divider-color: "#2b2924"
+      # Eingabefelder: dunkler Hintergrund, helle Schrift, goldene Linie
+      input-fill-color: "#1a1916"
+      input-disabled-fill-color: "#141412"
+      input-ink-color: "#efe8da"
+      input-label-ink-color: "#9b9384"
+      input-idle-line-color: "#5f4f33"
+      input-hover-line-color: "#c8a96e"
+      input-dropdown-icon-color: "#c8a96e"
+      mdc-text-field-fill-color: "#1a1916"
+      mdc-text-field-ink-color: "#efe8da"
+      mdc-text-field-label-ink-color: "#9b9384"
+      mdc-select-fill-color: "#1a1916"
+      mdc-select-ink-color: "#efe8da"
+      mdc-select-label-ink-color: "#9b9384"
+      code-editor-background-color: "#121212"

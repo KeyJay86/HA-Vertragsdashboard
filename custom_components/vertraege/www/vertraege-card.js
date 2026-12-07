@@ -2,7 +2,7 @@
  * Daten kommen über die WebSocket-Befehle der Integration "vertraege".
  * Alle Texte aus den Daten werden vor der Ausgabe mit esc() maskiert.
  */
-const VERSION = "1.2.0";
+const VERSION = "1.2.1";
 const BASE = new URL(".", import.meta.url).pathname;
 
 const CATS = [
@@ -85,7 +85,7 @@ function evaluate(v, t) {
 
 function status(v, t) {
   const r = evaluate(v, t);
-  if (r.art === "frei") { r.st = "ok"; r.txt = `Monatlich kündbar, Frist ${v.frist ? months(Number(v.frist)) : "keine"}`; }
+  if (r.art === "frei") { r.st = "ok"; r.txt = v.frist ? `Monatlich kündbar, Frist ${months(Number(v.frist))}` : "Jederzeit kündbar"; }
   else if (r.art === "endet") {
     r.st = "ok";
     r.txt = r.ende < t ? `Beendet am ${fd(r.ende)}` : `Endet automatisch am ${fd(r.ende)}`;
@@ -329,7 +329,20 @@ class VertraegeCard extends HTMLElement {
   _build() {
     ensureFonts();
     this._built = true;
-    this.shadowRoot.innerHTML = `<style>${STYLE}</style>
+    this.shadowRoot.innerHTML = `<style>${STYLE}/* lange Hinweise: umbrechen statt verschieben */
+.chip{white-space:normal;align-items:flex-start;line-height:1.35;min-width:0}
+.chip::before{margin-top:.38em}
+.cf{flex-wrap:nowrap;align-items:center}
+.cf .chip{flex:1 1 auto}
+.cf .pay{flex:none;margin-left:auto}
+.list{container-type:inline-size}
+.li .grow{flex:1 1 0;min-width:0}
+.li .chip{flex:0 1 auto;max-width:46%}
+@container (max-width:560px){.li{flex-wrap:wrap;row-gap:8px}.li .chip{flex:1 1 100%;max-width:none;padding-left:50px}}
+.sum.per{display:flex;flex-wrap:wrap;justify-content:center}
+.sum.per .tile{flex:1 1 140px;max-width:300px}
+@media(max-width:700px){.sum.per .tile::before{display:none}}
+</style>
       <header><h1>Verträge</h1><span class="sub">Laufzeiten · Kosten · Fristen</span><nav role="tablist"></nav></header>
       <main></main>
       <button class="fab" title="Vertrag hinzufügen" aria-label="Vertrag hinzufügen"><ha-icon icon="mdi:plus"></ha-icon></button>
@@ -409,7 +422,7 @@ class VertraegeCard extends HTMLElement {
       const per = persons.map((p) => ({ p, m: this._contracts.filter((v) => v.zahler === p.id).reduce((s, v) => s + status(v, t).mon, 0) }));
       const all = vis.map((v) => ({ v, r: status(v, t) })).sort((a, b) => (a.r.kb || a.r.ende) - (b.r.kb || b.r.ende));
       body = this._tiles(vis, t) +
-        `<h2 class="h">Gesamtkosten pro Person <span>· alle Verträge</span></h2><div class="sum">${per.map(({ p, m }) => `<div class="tile">${this._av(p)}<b>${eur(m)}</b><span>${esc(p.name)} pro Monat</span></div>`).join("")}</div>` +
+        `<h2 class="h">Gesamtkosten pro Person <span>· alle Verträge</span></h2><div class="sum per">${per.map(({ p, m }) => `<div class="tile">${this._av(p)}<b>${eur(m)}</b><span>${esc(p.name)} pro Monat</span></div>`).join("")}</div>` +
         `<h2 class="h">Alle Kündigungsfristen</h2>` +
         (all.length ? `<div class="list">${all.map(({ v, r }) => `<button class="li" data-id="${esc(v.id)}"><div class="ic"><ha-icon icon="${catOf(v.cat).icon}"></ha-icon></div><div class="grow">${esc(v.name)}<small>${esc(v.anb)} · ${eur(r.mon)} / Monat · ${esc(this._person(v.zahler).name)}</small></div><span class="chip ${r.st}">${esc(r.txt)}</span></button>`).join("")}</div>` : `<div class="empty">Noch keine Verträge erfasst.</div>`);
     } else {

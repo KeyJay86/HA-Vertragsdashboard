@@ -139,6 +139,7 @@ CONTRACT_SCHEMA = vol.Schema(
         vol.Optional("up", default=None): _optional_number(100000),
         vol.Optional("daten", default=""): _text(30),
         vol.Optional("nr", default=""): _text(100),
+        vol.Optional("kdnr", default=""): _text(100),
         vol.Optional("kond", default=""): _text(2000),
         vol.Optional("notiz", default=""): _text(2000),
     },

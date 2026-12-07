@@ -2,7 +2,7 @@
  * Daten kommen über die WebSocket-Befehle der Integration "vertraege".
  * Alle Texte aus den Daten werden vor der Ausgabe mit esc() maskiert.
  */
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 const BASE = new URL(".", import.meta.url).pathname;
 
 const CATS = [
@@ -11,6 +11,7 @@ const CATS = [
   { id: "energie", name: "Energie", icon: "mdi:lightning-bolt-outline", sum: "aller Energieverträge" },
   { id: "tel", name: "Telefon & Internet", icon: "mdi:wifi", sum: "aller Verträge für Telefon & Internet" },
   { id: "hobby", name: "Hobbys & Sport", icon: "mdi:dumbbell", sum: "aller Verträge für Hobbys & Sport" },
+  { id: "sonst", name: "Sonstiges", icon: "mdi:dots-horizontal-circle-outline", sum: "aller sonstigen Verträge" },
 ];
 const CAT_IDS = CATS.slice(1).map((c) => c.id);
 const ARTEN = [["12", "1-Jahres-Vertrag"], ["24", "2-Jahres-Vertrag"], ["0", "Ohne Mindestlaufzeit (monatlich kündbar)"], ["jahr", "Kalenderjahr (Kündigung nur zum 31.12.)"], ["sonst", "Sonstige Laufzeit (Ende selbst eintragen)"]];
@@ -118,13 +119,15 @@ header>*{position:relative}
 h1{font:400 clamp(34px,6vw,54px)/1 Federo,Raleway,serif;letter-spacing:.22em;text-transform:uppercase;margin:0 0 6px;padding-left:.22em}
 .sub{display:inline-flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.18em;color:var(--gold)}
 .sub::before,.sub::after{content:'';width:46px;height:5px;border-block:1px solid var(--gold)}
-nav{display:flex;justify-content:center;overflow-x:auto;padding:22px 8px 0;scrollbar-width:none;gap:4px}
+nav{display:flex;justify-content:center;padding:22px 8px 0;gap:4px;container-type:inline-size}
 nav button{flex:none;background:none;border:0;color:var(--mute);font-weight:600;font-size:14px;letter-spacing:.12em;padding:12px 16px 40px;min-height:48px;cursor:pointer;display:flex;gap:8px;align-items:center;position:relative}
 nav button:hover,nav button[aria-selected=true]{color:var(--ink)}
 nav button[aria-selected=true]::after{content:'';position:absolute;left:50%;bottom:0;width:148px;height:32px;transform:translateX(-50%);background:url("data:image/svg+xml,${ARROW_SVG}") center bottom/contain no-repeat;pointer-events:none}
 nav button:focus-visible{outline:1px solid var(--gold);outline-offset:-4px}
 nav ha-icon{--mdc-icon-size:19px;color:var(--gold)}
-@media(max-width:820px){nav{justify-content:flex-start}}
+@container (max-width:1080px){nav button{padding:12px 10px 40px;letter-spacing:.06em;font-size:13px}}
+@container (max-width:880px){nav button{flex:1 1 0;min-width:0;flex-direction:column;justify-content:flex-start;gap:6px;font-size:11px;letter-spacing:.04em;line-height:1.25;text-align:center;padding:10px 3px 38px}nav ha-icon{--mdc-icon-size:22px} nav button[aria-selected=true]::after{width:108px;height:28px}}
+@container (max-width:540px){nav button .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}nav button{padding:10px 2px 34px}nav button[aria-selected=true]::after{width:84px;height:24px}}
 main{max-width:1240px;margin:0 auto;padding:30px max(3vw,14px) 120px}
 .who{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin-bottom:26px}
 .who>span{font-size:12px;color:var(--mute);margin-right:6px;letter-spacing:.16em}
@@ -393,7 +396,7 @@ class VertraegeCard extends HTMLElement {
   _render() {
     if (!this._built) return;
     const root = this.shadowRoot, t = today();
-    root.querySelector("nav").innerHTML = CATS.map((c) => `<button role="tab" data-tab="${c.id}" aria-selected="${c.id === this._tab}"><ha-icon icon="${c.icon}"></ha-icon>${esc(c.name)}</button>`).join("");
+    root.querySelector("nav").innerHTML = CATS.map((c) => `<button role="tab" data-tab="${c.id}" aria-selected="${c.id === this._tab}" title="${esc(c.name)}"><ha-icon icon="${c.icon}"></ha-icon><span class="lbl">${esc(c.name)}</span></button>`).join("");
     const persons = this._persons();
     if (this._who !== "alle" && !persons.some((p) => p.id === this._who)) this._who = "alle";
     const who = `<div class="who" role="group" aria-label="Bezahlt von"><span>Bezahlt von</span><button class="pill" data-who="alle" aria-pressed="${this._who === "alle"}"><span class="av" style="background:#2a2824"><ha-icon icon="mdi:account-group"></ha-icon></span>Alle</button>${persons.map((p) => `<button class="pill" data-who="${esc(p.id)}" aria-pressed="${this._who === p.id}">${this._av(p)}${esc(p.name)}</button>`).join("")}</div>`;
@@ -458,7 +461,7 @@ class VertraegeCard extends HTMLElement {
     this._dialog(v.name, catOf(v.cat).icon, `<span class="chip ${r.st}">${esc(r.txt)}</span>
       <div class="sec">Kosten</div><dl><dt>Beitrag</dt><dd>${eur(v.betrag)} ${esc(INTERVALS[v.int] || "")}</dd><dt>Pro Monat</dt><dd>${eur(r.mon)}</dd><dt>Pro Jahr</dt><dd>${eur(r.jahr)}</dd></dl>
       <div class="sec">Laufzeit</div><dl>${laufzeit}</dl>
-      <div class="sec">Vertrag</div><dl><dt>Bezahlt von</dt><dd><span class="pay" style="color:inherit">${this._av(p)}${esc(p.name)}</span></dd><dt>Anbieter</dt><dd>${esc(v.anb)}</dd><dt>Vertragsnummer</dt><dd>${esc(v.nr) || "–"}</dd><dt>Bereich</dt><dd>${esc(catOf(v.cat).name)}</dd></dl>
+      <div class="sec">Vertrag</div><dl><dt>Bezahlt von</dt><dd><span class="pay" style="color:inherit">${this._av(p)}${esc(p.name)}</span></dd><dt>Anbieter</dt><dd>${esc(v.anb)}</dd><dt>Vertragsnummer</dt><dd>${esc(v.nr) || "–"}</dd><dt>Kundennummer</dt><dd>${esc(v.kdnr) || "–"}</dd><dt>Bereich</dt><dd>${esc(catOf(v.cat).name)}</dd></dl>
       ${v.cat === "vers" ? `<div class="sec">Versicherte Personen</div><dl><dt>Mitversichert</dt><dd>${esc(facts(v)[0][0])}</dd></dl>` : ""}
       ${v.cat === "energie" ? `<div class="sec">Tarif</div><dl><dt>Arbeitspreis</dt><dd>${has(v.kwh) ? num(v.kwh) + " ct/kWh" : "–"}</dd><dt>Grundpreis</dt><dd>${has(v.grund) ? eur(v.grund) + " / Monat" : "–"}</dd></dl>` : ""}
       ${v.cat === "tel" ? `<div class="sec">Leistung</div><dl><dt>Download</dt><dd>${has(v.down) ? num(v.down, 0) + " Mbit/s" : "–"}</dd><dt>Upload</dt><dd>${has(v.up) ? num(v.up, 0) + " Mbit/s" : "–"}</dd><dt>Datenvolumen</dt><dd>${has(v.daten) ? esc(v.daten) : "–"}</dd></dl>` : ""}
@@ -494,6 +497,7 @@ class VertraegeCard extends HTMLElement {
       <fieldset class="xf" data-for="energie"${cat === "energie" ? "" : " hidden"}><legend>Tarif</legend><label>Arbeitspreis in ct/kWh<input name="kwh" inputmode="decimal" maxlength="10" placeholder="z. B. 29,80" value="${esc(numIn(v && v.kwh))}"></label><label>Grundpreis in € pro Monat<input name="grund" inputmode="decimal" maxlength="10" placeholder="z. B. 12,50" value="${esc(numIn(v && v.grund))}"></label></fieldset>
       <fieldset class="xf" data-for="tel"${cat === "tel" ? "" : " hidden"}><legend>Leistung</legend><label>Download in Mbit/s<input name="down" inputmode="decimal" maxlength="8" placeholder="z. B. 250" value="${esc(numIn(v && v.down))}"></label><label>Upload in Mbit/s<input name="up" inputmode="decimal" maxlength="8" placeholder="z. B. 40" value="${esc(numIn(v && v.up))}"></label><label class="w">Datenvolumen<input name="daten" maxlength="30" placeholder="z. B. 40 GB oder unbegrenzt" value="${esc(v && v.daten)}"></label></fieldset>
       <label>Vertragsnummer<input name="nr" maxlength="100" value="${esc(v && v.nr)}"></label>
+      <label>Kundennummer<input name="kdnr" maxlength="100" value="${esc(v && v.kdnr)}"></label>
       <label class="w">Konditionen<textarea name="kond" rows="3" maxlength="2000">${esc(v && v.kond)}</textarea></label>
       <label class="w">Notizen<textarea name="notiz" rows="2" maxlength="2000">${esc(v && v.notiz)}</textarea></label>
       <p class="msg" role="alert"></p>
@@ -551,7 +555,7 @@ class VertraegeCard extends HTMLElement {
     else if (!/^\d{4}-\d{2}-\d{2}$/.test(v.ende || "")) return this._msg("Bitte das Ende der Laufzeit angeben.");
     if (v.zum !== "jahr" && v.ende < v.beginn) return this._msg("Das Laufzeitende liegt vor dem Abschlussdatum.");
     if (!CAT_IDS.includes(v.cat)) return this._msg("Unbekannter Bereich.");
-    const contract = { name: v.name, anb: v.anb, cat: v.cat, zahler: v.zahler, betrag, int: Number(v.int), beginn: v.beginn, ende: v.ende, verl: v.verl, frist: Number(v.frist), zum: v.zum, art, nr: v.nr || "", kond: v.kond || "", notiz: v.notiz || "", ...extra };
+    const contract = { name: v.name, anb: v.anb, cat: v.cat, zahler: v.zahler, betrag, int: Number(v.int), beginn: v.beginn, ende: v.ende, verl: v.verl, frist: Number(v.frist), zum: v.zum, art, nr: v.nr || "", kdnr: v.kdnr || "", kond: v.kond || "", notiz: v.notiz || "", ...extra };
     if (this._open) {
       const old = this._contracts.find((x) => x.id === this._open);
       contract.id = this._open;

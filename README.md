@@ -1,10 +1,22 @@
 # Verträge-Dashboard für Home Assistant
 
-Version 1.1.0 · getestet mit Home Assistant 2026.2 · benötigt mindestens 2024.7
+Version 1.2.0 · getestet mit Home Assistant 2026.2 · benötigt mindestens 2024.7
 
-Ein Dashboard im Art-Deco-Stil (Schwarz und Gold) für alle laufenden Verträge: Versicherungen, Energie, Telefon & Internet, Hobbys & Sport. Mit Laufzeiten, Kündigungsfristen, Kosten pro Monat und Jahr und der Angabe, wer bezahlt.
+Ein Dashboard im Art-Deco-Stil (Schwarz und Gold) für alle laufenden Verträge: Versicherungen, Energie, Telefon & Internet, Hobbys & Sport und Sonstiges. Mit Laufzeiten, Kündigungsfristen, Kosten pro Monat und Jahr und der Angabe, wer bezahlt.
 
 Alle Vertragsdaten bleiben lokal in Home Assistant (`/config/.storage/vertraege.data`). Dieses Repository enthält nur den Programmcode, keine Daten.
+
+![Übersicht](https://raw.githubusercontent.com/KeyJay86/HA-Vertragsdashboard/main/images/overview.png)
+
+| Versicherungen | Telefon & Internet |
+|---|---|
+| ![Versicherungen](https://raw.githubusercontent.com/KeyJay86/HA-Vertragsdashboard/main/images/vers.png) | ![Telefon & Internet](https://raw.githubusercontent.com/KeyJay86/HA-Vertragsdashboard/main/images/tel.png) |
+| **Energie** | **Vertragsdetails** |
+| ![Energie](https://raw.githubusercontent.com/KeyJay86/HA-Vertragsdashboard/main/images/energie.png) | ![Details](https://raw.githubusercontent.com/KeyJay86/HA-Vertragsdashboard/main/images/detail.png) |
+
+<p align="center"><img src="https://raw.githubusercontent.com/KeyJay86/HA-Vertragsdashboard/main/images/mobile.png" alt="Ansicht auf dem Handy" width="300"></p>
+
+*Screenshots mit Beispieldaten.*
 
 | Datei / Ordner | Zweck |
 |---|---|
@@ -57,6 +69,12 @@ Das Dashboard bringt sein Art-Deco-Design selbst mit. Wenn du möchtest, dass au
 Das Theme gilt pro Benutzer und Gerät. Soll es für alle Benutzer gelten, kannst du es mit der Aktion `frontend.set_theme` (Entwicklerwerkzeuge → Aktionen, `name: Art Deco`) als Standard setzen.
 
 **Eigene Farben:** In der Datei `art_deco_theme.yaml` kannst du die Farbwerte anpassen, zum Beispiel `primary-color` für das Gold oder `primary-background-color` für den Hintergrund. Danach in den Entwicklerwerkzeugen → Aktionen `frontend.reload_themes` ausführen, ein Neustart ist nicht nötig.
+
+## Neu in Version 1.2.0
+
+- **Kundennummer** als eigenes Feld neben der Vertragsnummer.
+- Neuer Bereich **Sonstiges** für alles, was in keine andere Kategorie passt.
+- **Menü für schmale Bildschirme:** Auf Tablet und Handy werden die Bereiche kompakter bzw. nur als Symbole angezeigt, alle bleiben sichtbar.
 
 ## Neu in Version 1.1.0
 

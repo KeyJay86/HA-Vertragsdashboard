@@ -104,4 +104,6 @@ Die Datei `/config/.storage/vertraege.data` bleibt bestehen, bis du sie selbst l
 
 ## Lizenzen
 
+Code: MIT-Lizenz (siehe `LICENSE`). Nutzung, Änderung und Weitergabe sind frei, der Copyright-Hinweis muss erhalten bleiben. Keine Gewährleistung.
+
 Schriften Federo und Raleway: SIL Open Font License 1.1 (Lizenztexte in `www/fonts/`).

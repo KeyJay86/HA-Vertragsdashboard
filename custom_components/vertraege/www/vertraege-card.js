@@ -2,7 +2,7 @@
  * Daten kommen über die WebSocket-Befehle der Integration "vertraege".
  * Alle Texte aus den Daten werden vor der Ausgabe mit esc() maskiert.
  */
-const VERSION = "1.2.1";
+const VERSION = "1.3.0";
 const BASE = new URL(".", import.meta.url).pathname;
 
 const CATS = [
@@ -11,6 +11,7 @@ const CATS = [
   { id: "energie", name: "Energie", icon: "mdi:lightning-bolt-outline", sum: "aller Energieverträge" },
   { id: "tel", name: "Telefon & Internet", icon: "mdi:wifi", sum: "aller Verträge für Telefon & Internet" },
   { id: "hobby", name: "Hobbys & Sport", icon: "mdi:dumbbell", sum: "aller Verträge für Hobbys & Sport" },
+  { id: "abo", name: "Streaming & Abos", icon: "mdi:play-box-multiple-outline", sum: "aller Streaming-Dienste & Abos" },
   { id: "sonst", name: "Sonstiges", icon: "mdi:dots-horizontal-circle-outline", sum: "aller sonstigen Verträge" },
 ];
 const CAT_IDS = CATS.slice(1).map((c) => c.id);
@@ -35,6 +36,7 @@ const addM = (d, m) => {
   const total = d.getMonth() + m, y = d.getFullYear() + Math.floor(total / 12), mo = ((total % 12) + 12) % 12;
   return new Date(y, mo, Math.min(d.getDate(), lastDay(y, mo)));
 };
+const inDays = (d) => (d === 0 ? "heute" : d === 1 ? "morgen" : `in ${d} Tagen`);
 const months = (n) => (n === 12 ? "1 Jahr" : n === 24 ? "2 Jahre" : `${n} Monat${n > 1 ? "e" : ""}`);
 const catOf = (id) => CATS.find((c) => c.id === id) || CATS[1];
 const artOf = (v) => (ARTEN.some(([k]) => k === v.art) ? v.art : v.zum === "jahr" ? "jahr" : "sonst");
@@ -58,8 +60,14 @@ function facts(v) {
 
 /* Fristberechnung: muss zu calc.py passen. */
 function evaluate(v, t) {
+  if (v.gek && /^\d{4}-\d{2}-\d{2}$/.test(v.gek_zum || "")) {
+    const base = evaluate({ ...v, gek: false }, t), ende = pd(v.gek_zum);
+    let start = base.periodStart || pd(v.beginn);
+    if (start >= ende) start = pd(v.beginn);
+    return { ...base, art: "gekuendigt", ende, kb: null, verpasst: false, periodStart: start, periodEnd: ende, aus: ende < t };
+  }
   const mon = Number(v.betrag) / Number(v.int);
-  const r = { mon, jahr: mon * 12, art: "frist", verpasst: false };
+  const r = { mon, jahr: mon * 12, art: "frist", verpasst: false, aus: false };
   const frist = Number(v.frist), verl = Number(v.verl);
   if (v.zum === "jahr") {
     const kbOf = (y) => { const d = addM(new Date(y + 1, 0, 1), -frist); d.setDate(d.getDate() - 1); return d; };
@@ -85,7 +93,8 @@ function evaluate(v, t) {
 
 function status(v, t) {
   const r = evaluate(v, t);
-  if (r.art === "frei") { r.st = "ok"; r.txt = v.frist ? `Monatlich kündbar, Frist ${months(Number(v.frist))}` : "Jederzeit kündbar"; }
+  if (r.art === "gekuendigt") { r.st = "end"; r.txt = r.aus ? `Gekündigt, ausgelaufen am ${fd(r.ende)}` : `Bereits gekündigt, läuft aus zum ${fd(r.ende)}`; }
+  else if (r.art === "frei") { r.st = "ok"; r.txt = v.frist ? `Monatlich kündbar, Frist ${months(Number(v.frist))}` : "Jederzeit kündbar"; }
   else if (r.art === "endet") {
     r.st = "ok";
     r.txt = r.ende < t ? `Beendet am ${fd(r.ende)}` : `Endet automatisch am ${fd(r.ende)}`;
@@ -102,6 +111,9 @@ function status(v, t) {
   r.pct = r.art === "frei" ? 100 : s && e && e > s ? Math.min(100, Math.max(0, (100 * days(s, t)) / days(s, e))) : 100;
   return r;
 }
+
+/* Vorschlag für „läuft aus zum“: das Ende, zu dem eine Kündigung heute wirkt. */
+const cancelEnd = (v, t) => iso(evaluate({ ...v, gek: false }, t).ende);
 
 /* ---------- Stil ---------- */
 const GOLD = "%23c8a96e", INK = "%230a0a0a";
@@ -169,7 +181,14 @@ h2.h>span{letter-spacing:.06em;font-weight:400}
 .row{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);margin-top:8px;flex-wrap:wrap}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap}
 .chip::before{content:'';width:8px;height:8px;background:currentColor;transform:rotate(45deg);flex:none}
-.chip.ok{color:var(--ok)}.chip.warn{color:var(--warn)}.chip.bad{color:var(--bad)}
+.chip.ok{color:var(--ok)}.chip.warn{color:var(--warn)}.chip.bad{color:var(--bad)}.chip.end{color:var(--gold2)}
+.chip.end::before{background:none;border:1px solid currentColor;width:7px;height:7px}
+.c.gek h3,.c.gek .price b{color:var(--mute)}
+.c.gek .meter i{background:var(--mute)}
+.kd{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 24px}
+.kd .chk{flex:1 1 220px}
+.kd .kz{flex:0 1 200px}
+.kz[hidden]{display:none}
 .cf{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .pay{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);white-space:nowrap}
 .pay .av{width:24px;height:24px;font-size:10px}
@@ -360,6 +379,8 @@ class VertraegeCard extends HTMLElement {
     ov.addEventListener("submit", (e) => this._submit(e));
     ov.addEventListener("change", (e) => {
       if (e.target.name === "art" || e.target.name === "beginn") this._syncArt();
+      if (e.target.name === "gek") { const kz = ov.querySelector("form .kz"); kz.hidden = !e.target.checked; if (e.target.checked && !kz.querySelector("input").value) { const d = this._formDraft(e.target.form); if (d) kz.querySelector("input").value = cancelEnd(d, today()); } }
+      if (e.target.matches("[data-gek],[data-gek-zum]")) this._saveCancel();
       if (e.target.name === "cat") ov.querySelectorAll(".xf").forEach((x) => { x.hidden = x.dataset.for !== e.target.value; });
     });
     ov.addEventListener("input", (e) => { if (e.target.name === "beginn") this._syncArt(); });
@@ -373,7 +394,7 @@ class VertraegeCard extends HTMLElement {
 
   _tiles(list, t) {
     const evals = list.map((v) => ({ v, r: status(v, t) }));
-    const m = evals.reduce((s, x) => s + x.r.mon, 0);
+    const m = evals.reduce((s, x) => s + (x.r.aus ? 0 : x.r.mon), 0);
     const next = evals.filter((x) => x.r.art === "frist").sort((a, b) => a.r.kb - b.r.kb)[0];
     const bereich = this._tab === "uebersicht" ? "aller Verträge" : catOf(this._tab).sum;
     const wer = this._who === "alle" ? "alle Personen" : `bezahlt von ${this._person(this._who).name}`;
@@ -387,12 +408,13 @@ class VertraegeCard extends HTMLElement {
   _card(v, t) {
     const r = status(v, t), cat = catOf(v.cat), p = this._person(v.zahler);
     let row;
-    if (r.art === "frei") row = `<span>Mindestlaufzeit endete ${fd(r.minEnde)}</span><span>Frühestes Ende ${fd(r.ende)}</span>`;
+    if (r.art === "gekuendigt") row = r.aus ? `<span>Ausgelaufen am ${fd(r.ende)}</span><span>zählt nicht mehr zu den Kosten</span>` : `<span>Läuft aus zum ${fd(r.ende)}</span><span>${(d => (d < 2 ? inDays(d) : `noch ${d} Tage`))(days(t, r.ende))}</span>`;
+    else if (r.art === "frei") row = `<span>Mindestlaufzeit endete ${fd(r.minEnde)}</span><span>Frühestes Ende ${fd(r.ende)}</span>`;
     else if (r.art === "endet") row = `<span>Läuft bis ${fd(r.ende)}</span><span>keine Verlängerung</span>`;
     else if (Number(v.verl) === 1 && v.zum !== "jahr") row = `<span>Mindestlaufzeit bis ${fd(r.periodEnd)}</span><span>danach monatlich kündbar</span>`;
     else if (v.zum === "jahr") row = `<span>Vertragsjahr bis ${fd(r.periodEnd)}</span><span>nur zum Jahresende kündbar</span>`;
     else row = `<span>Läuft bis ${fd(r.periodEnd)}</span><span>verlängert um ${months(Number(v.verl))}</span>`;
-    return `<button class="c" data-id="${esc(v.id)}"><span class="orn" aria-hidden="true"></span>
+    return `<button class="c${r.art === "gekuendigt" ? " gek" : ""}" data-id="${esc(v.id)}"><span class="orn" aria-hidden="true"></span>
       <div class="ch"><div class="ic"><ha-icon icon="${cat.icon}"></ha-icon></div><div><h3>${esc(v.name)}</h3><p>${esc(v.anb)}</p></div></div>
       <div class="price"><b>${eur(r.mon)}</b><span>/ Monat</span><span>${eur(r.jahr)} / Jahr</span></div>
       ${this._spec(v)}
@@ -419,8 +441,8 @@ class VertraegeCard extends HTMLElement {
     let body;
     if (this._tab === "uebersicht") {
       const vis = this._visible();
-      const per = persons.map((p) => ({ p, m: this._contracts.filter((v) => v.zahler === p.id).reduce((s, v) => s + status(v, t).mon, 0) }));
-      const all = vis.map((v) => ({ v, r: status(v, t) })).sort((a, b) => (a.r.kb || a.r.ende) - (b.r.kb || b.r.ende));
+      const per = persons.map((p) => ({ p, m: this._contracts.filter((v) => v.zahler === p.id).reduce((s, v) => { const r = status(v, t); return s + (r.aus ? 0 : r.mon); }, 0) }));
+      const all = vis.map((v) => ({ v, r: status(v, t) })).sort((a, b) => a.r.aus - b.r.aus || (a.r.kb || a.r.ende) - (b.r.kb || b.r.ende));
       body = this._tiles(vis, t) +
         `<h2 class="h">Gesamtkosten pro Person <span>· alle Verträge</span></h2><div class="sum per">${per.map(({ p, m }) => `<div class="tile">${this._av(p)}<b>${eur(m)}</b><span>${esc(p.name)} pro Monat</span></div>`).join("")}</div>` +
         `<h2 class="h">Alle Kündigungsfristen</h2>` +
@@ -447,7 +469,7 @@ class VertraegeCard extends HTMLElement {
     root.querySelector(".dh .ic").innerHTML = `<ha-icon icon="${icon}"></ha-icon>`;
     root.querySelector(".db").innerHTML = body;
     if (ov.hidden) { this._lastFocus = root.activeElement; ov.hidden = false; }
-    const f = root.querySelector(".db input") || root.querySelector(".dh .x");
+    const f = root.querySelector(".db form input") || root.querySelector(".dh .x");
     if (f) f.focus();
   }
 
@@ -462,7 +484,12 @@ class VertraegeCard extends HTMLElement {
     if (!v) return;
     const t = today(), r = status(v, t), p = this._person(v.zahler), verl = Number(v.verl);
     this._open = id; this._mode = "detail";
-    const laufzeit = [
+    const gek = r.art === "gekuendigt";
+    const laufzeit = gek ? [
+      `<dt>Vertragsart</dt><dd>${esc(artName(artOf(v)))}</dd>`,
+      `<dt>Abgeschlossen am</dt><dd>${fd(pd(v.beginn))}</dd>`,
+      `<dt>${r.aus ? "Ausgelaufen am" : "Läuft aus zum"}</dt><dd>${fd(r.ende)}${r.aus ? "" : ` (${inDays(days(t, r.ende))})`}</dd>`,
+    ].join("") : [
       `<dt>Vertragsart</dt><dd>${esc(artName(artOf(v)))}</dd>`,
       `<dt>Abgeschlossen am</dt><dd>${fd(pd(v.beginn))}</dd>`,
       verl === 1 && v.zum !== "jahr" ? `<dt>Mindestlaufzeit bis</dt><dd>${fd(r.minEnde)}${r.art === "frei" ? " (abgelaufen)" : ""}</dd>` : "",
@@ -474,6 +501,9 @@ class VertraegeCard extends HTMLElement {
     this._dialog(v.name, catOf(v.cat).icon, `<span class="chip ${r.st}">${esc(r.txt)}</span>
       <div class="sec">Kosten</div><dl><dt>Beitrag</dt><dd>${eur(v.betrag)} ${esc(INTERVALS[v.int] || "")}</dd><dt>Pro Monat</dt><dd>${eur(r.mon)}</dd><dt>Pro Jahr</dt><dd>${eur(r.jahr)}</dd></dl>
       <div class="sec">Laufzeit</div><dl>${laufzeit}</dl>
+      <div class="sec">Kündigung</div>
+      <div class="kd"><label class="chk"><input type="checkbox" data-gek${gek ? " checked" : ""}>Vertrag ist bereits gekündigt</label>
+      <label class="kz"${gek ? "" : " hidden"}>Läuft aus zum<input type="date" data-gek-zum value="${esc(gek ? v.gek_zum : cancelEnd(v, t))}"></label></div>
       <div class="sec">Vertrag</div><dl><dt>Bezahlt von</dt><dd><span class="pay" style="color:inherit">${this._av(p)}${esc(p.name)}</span></dd><dt>Anbieter</dt><dd>${esc(v.anb)}</dd><dt>Vertragsnummer</dt><dd>${esc(v.nr) || "–"}</dd><dt>Kundennummer</dt><dd>${esc(v.kdnr) || "–"}</dd><dt>Bereich</dt><dd>${esc(catOf(v.cat).name)}</dd></dl>
       ${v.cat === "vers" ? `<div class="sec">Versicherte Personen</div><dl><dt>Mitversichert</dt><dd>${esc(facts(v)[0][0])}</dd></dl>` : ""}
       ${v.cat === "energie" ? `<div class="sec">Tarif</div><dl><dt>Arbeitspreis</dt><dd>${has(v.kwh) ? num(v.kwh) + " ct/kWh" : "–"}</dd><dt>Grundpreis</dt><dd>${has(v.grund) ? eur(v.grund) + " / Monat" : "–"}</dd></dl>` : ""}
@@ -509,6 +539,7 @@ class VertraegeCard extends HTMLElement {
       <fieldset class="xf" data-for="vers"${cat === "vers" ? "" : " hidden"}><legend>Mitversichert</legend>${MIT.map(([k, l]) => `<label class="chk"><input type="checkbox" name="mit" value="${k}"${mit.includes(k) ? " checked" : ""}>${esc(l)}</label>`).join("")}</fieldset>
       <fieldset class="xf" data-for="energie"${cat === "energie" ? "" : " hidden"}><legend>Tarif</legend><label>Arbeitspreis in ct/kWh<input name="kwh" inputmode="decimal" maxlength="10" placeholder="z. B. 29,80" value="${esc(numIn(v && v.kwh))}"></label><label>Grundpreis in € pro Monat<input name="grund" inputmode="decimal" maxlength="10" placeholder="z. B. 12,50" value="${esc(numIn(v && v.grund))}"></label></fieldset>
       <fieldset class="xf" data-for="tel"${cat === "tel" ? "" : " hidden"}><legend>Leistung</legend><label>Download in Mbit/s<input name="down" inputmode="decimal" maxlength="8" placeholder="z. B. 250" value="${esc(numIn(v && v.down))}"></label><label>Upload in Mbit/s<input name="up" inputmode="decimal" maxlength="8" placeholder="z. B. 40" value="${esc(numIn(v && v.up))}"></label><label class="w">Datenvolumen<input name="daten" maxlength="30" placeholder="z. B. 40 GB oder unbegrenzt" value="${esc(v && v.daten)}"></label></fieldset>
+      <fieldset class="xf"><legend>Kündigung</legend><label class="chk"><input type="checkbox" name="gek"${v && v.gek ? " checked" : ""}>Vertrag ist bereits gekündigt</label><label class="kz"${v && v.gek ? "" : " hidden"}>Läuft aus zum<input name="gek_zum" type="date" value="${esc(v && v.gek ? v.gek_zum : v ? cancelEnd(v, t) : "")}"></label></fieldset>
       <label>Vertragsnummer<input name="nr" maxlength="100" value="${esc(v && v.nr)}"></label>
       <label>Kundennummer<input name="kdnr" maxlength="100" value="${esc(v && v.kdnr)}"></label>
       <label class="w">Konditionen<textarea name="kond" rows="3" maxlength="2000">${esc(v && v.kond)}</textarea></label>
@@ -532,12 +563,40 @@ class VertraegeCard extends HTMLElement {
     else { en.value = minEndeFor(art, f.beginn.value); h.textContent = f.beginn.value ? "Automatisch aus „Abgeschlossen am“ berechnet." : "Wird berechnet, sobald „Abgeschlossen am“ eingetragen ist."; }
   }
 
+  /* Laufzeitangaben aus dem offenen Formular, um „läuft aus zum“ vorzuschlagen. */
+  _formDraft(f) {
+    const art = f.art.value, beginn = f.beginn.value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(beginn)) return null;
+    const ende = art === "sonst" ? f.ende.value : art === "jahr" ? `${today().getFullYear()}-12-31` : minEndeFor(art, beginn);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ende)) return null;
+    return { betrag: 0, int: 1, beginn, ende, art, zum: art === "jahr" ? "jahr" : "laufzeit", verl: art === "jahr" ? 12 : art === "0" ? 1 : Number(f.verl.value), frist: Number(f.frist.value) };
+  }
+
+  /* Haken „bereits gekündigt“ in der Detailansicht: sofort speichern. */
+  async _saveCancel() {
+    const root = this.shadowRoot, v = this._contracts.find((x) => x.id === this._open);
+    const box = root.querySelector(".db [data-gek]"), date = root.querySelector(".db [data-gek-zum]");
+    if (!v || !box || !date) return;
+    root.querySelector(".db .kz").hidden = !box.checked;
+    if (box.checked && !/^\d{4}-\d{2}-\d{2}$/.test(date.value)) return this._msg("Bitte das Datum angeben, zu dem der Vertrag ausläuft.");
+    box.disabled = date.disabled = true;
+    try {
+      await this._hass.callWS({ type: "vertraege/save", contract: { ...v, gek: box.checked, gek_zum: box.checked ? date.value : "" } });
+    } catch (err) {
+      this._msg(err && err.message ? err.message : "Speichern fehlgeschlagen.");
+    } finally {
+      box.disabled = date.disabled = false;
+    }
+  }
+
   _msg(text) { const m = this.shadowRoot.querySelector(".db .msg"); if (m) m.textContent = text; }
 
   async _submit(e) {
     e.preventDefault();
     const f = e.target, fdta = new FormData(f), v = {};
-    for (const [k, val] of fdta) if (k !== "mit") v[k] = typeof val === "string" ? val.trim() : val;
+    for (const [k, val] of fdta) if (k !== "mit" && k !== "gek") v[k] = typeof val === "string" ? val.trim() : val;
+    const gek = f.gek.checked;
+    if (gek && !/^\d{4}-\d{2}-\d{2}$/.test(v.gek_zum || "")) return this._msg("Bitte angeben, zu welchem Datum der gekündigte Vertrag ausläuft.");
     const art = ARTEN.some(([k]) => k === v.art) ? v.art : "sonst";
     v.zum = art === "jahr" ? "jahr" : "laufzeit";
     v.verl = art === "jahr" ? 12 : art === "0" ? 1 : Number(f.verl.value);
@@ -568,7 +627,7 @@ class VertraegeCard extends HTMLElement {
     else if (!/^\d{4}-\d{2}-\d{2}$/.test(v.ende || "")) return this._msg("Bitte das Ende der Laufzeit angeben.");
     if (v.zum !== "jahr" && v.ende < v.beginn) return this._msg("Das Laufzeitende liegt vor dem Abschlussdatum.");
     if (!CAT_IDS.includes(v.cat)) return this._msg("Unbekannter Bereich.");
-    const contract = { name: v.name, anb: v.anb, cat: v.cat, zahler: v.zahler, betrag, int: Number(v.int), beginn: v.beginn, ende: v.ende, verl: v.verl, frist: Number(v.frist), zum: v.zum, art, nr: v.nr || "", kdnr: v.kdnr || "", kond: v.kond || "", notiz: v.notiz || "", ...extra };
+    const contract = { name: v.name, anb: v.anb, cat: v.cat, zahler: v.zahler, betrag, int: Number(v.int), beginn: v.beginn, ende: v.ende, verl: v.verl, frist: Number(v.frist), zum: v.zum, art, nr: v.nr || "", kdnr: v.kdnr || "", kond: v.kond || "", notiz: v.notiz || "", gek, gek_zum: gek ? v.gek_zum : "", ...extra };
     if (this._open) {
       const old = this._contracts.find((x) => x.id === this._open);
       contract.id = this._open;

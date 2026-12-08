@@ -101,6 +101,22 @@ def _co_insured(value: Any) -> list[str]:
     return result
 
 
+def _optional_date(value: Any) -> str:
+    if value is None or value == "":
+        return ""
+    return _iso_date(value)
+
+
+def _cancelled(contract: dict[str, Any]) -> dict[str, Any]:
+    """Gekündigt-Status prüfen: ohne Haken kein Datum, mit Haken ein Datum."""
+    if not contract.get("gek"):
+        contract["gek"] = False
+        contract["gek_zum"] = ""
+    elif not contract.get("gek_zum"):
+        raise vol.Invalid("Bei gekündigten Verträgen fehlt das Datum „läuft aus zum“")
+    return contract
+
+
 def _amount(value: Any) -> float:
     if isinstance(value, bool):
         raise vol.Invalid("Betrag erwartet")
@@ -113,7 +129,7 @@ def _amount(value: Any) -> float:
     return round(number, 2)
 
 
-CONTRACT_SCHEMA = vol.Schema(
+CONTRACT_SCHEMA = vol.All(vol.Schema(
     {
         vol.Optional("id"): vol.All(str, vol.Match(r"^[0-9a-f]{32}$")),
         vol.Required("name"): _text(100, required=True),
@@ -142,9 +158,11 @@ CONTRACT_SCHEMA = vol.Schema(
         vol.Optional("kdnr", default=""): _text(100),
         vol.Optional("kond", default=""): _text(2000),
         vol.Optional("notiz", default=""): _text(2000),
+        vol.Optional("gek", default=False): bool,
+        vol.Optional("gek_zum", default=""): _optional_date,
     },
     extra=vol.REMOVE_EXTRA,
-)
+), _cancelled)
 
 
 def _store(hass: HomeAssistant) -> ContractStore:

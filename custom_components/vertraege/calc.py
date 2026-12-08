@@ -34,13 +34,30 @@ def evaluate(contract: dict[str, Any], today: date) -> dict[str, Any]:
       kuendigen_bis spätester Kündigungstag (None bei "endet")
       verpasst      True, wenn die Frist der laufenden Periode schon vorbei ist
                     (ende/kuendigen_bis zeigen dann auf die nächste Periode)
+      aus           True, wenn ein gekündigter Vertrag bereits ausgelaufen ist
+
+    Bereits gekündigte Verträge (gek = True) haben art "gekuendigt",
+    ende = gek_zum und keine Kündigungsfrist mehr.
     """
+    if contract.get("gek") and contract.get("gek_zum"):
+        res = evaluate({**contract, "gek": False}, today)
+        ende = parse_date(contract["gek_zum"])
+        res.update(
+            art="gekuendigt",
+            ende=ende,
+            kuendigen_bis=None,
+            verpasst=False,
+            aus=ende < today,
+        )
+        return res
+
     monat = float(contract["betrag"]) / int(contract["int"])
     res: dict[str, Any] = {
         "monat": monat,
         "jahr": monat * 12,
         "art": "frist",
         "verpasst": False,
+        "aus": False,
     }
     frist = int(contract["frist"])
     verl = int(contract["verl"])

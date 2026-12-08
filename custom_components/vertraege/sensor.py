@@ -79,7 +79,10 @@ class CostSensor(_Base):
         payers: dict[str, float] = {}
         categories: dict[str, float] = {}
         for contract in self._store.as_list():
-            value = evaluate(contract, today)["monat"] * self._months
+            res = evaluate(contract, today)
+            if res["aus"]:  # gekündigt und bereits ausgelaufen: kostet nichts mehr
+                continue
+            value = res["monat"] * self._months
             total += value
             payers[contract["zahler"]] = payers.get(contract["zahler"], 0) + value
             categories[contract["cat"]] = categories.get(contract["cat"], 0) + value

@@ -1,8 +1,8 @@
 # Verträge-Dashboard für Home Assistant
 
-Version 1.2.1 · getestet mit Home Assistant 2026.2 · benötigt mindestens 2024.7
+Version 1.3.0 · getestet mit Home Assistant 2026.2 · benötigt mindestens 2024.7
 
-Ein Dashboard im Art-Deco-Stil (Schwarz und Gold) für alle laufenden Verträge: Versicherungen, Energie, Telefon & Internet, Hobbys & Sport und Sonstiges. Mit Laufzeiten, Kündigungsfristen, Kosten pro Monat und Jahr und der Angabe, wer bezahlt.
+Ein Dashboard im Art-Deco-Stil (Schwarz und Gold) für alle laufenden Verträge: Versicherungen, Energie, Telefon & Internet, Hobbys & Sport, Streaming & Abos und Sonstiges. Mit Laufzeiten, Kündigungsfristen, Kosten pro Monat und Jahr und der Angabe, wer bezahlt.
 
 Alle Vertragsdaten bleiben lokal in Home Assistant (`/config/.storage/vertraege.data`). Dieses Repository enthält nur den Programmcode, keine Daten.
 
@@ -69,6 +69,11 @@ Das Dashboard bringt sein Art-Deco-Design selbst mit. Wenn du möchtest, dass au
 Das Theme schaltet Home Assistant automatisch auf den dunklen Modus. Es gilt pro Benutzer und Gerät. Soll es für alle Benutzer gelten, kannst du es mit der Aktion `frontend.set_theme` (Entwicklerwerkzeuge → Aktionen, `name: Art Deco`) als Standard setzen.
 
 **Eigene Farben:** In der Datei `art_deco_theme.yaml` kannst du die Farbwerte anpassen, zum Beispiel `primary-color` für das Gold oder `primary-background-color` für den Hintergrund. Danach in den Entwicklerwerkzeugen → Aktionen `frontend.reload_themes` ausführen, ein Neustart ist nicht nötig.
+
+## Neu in Version 1.3.0
+
+- **Neuer Reiter „Streaming & Abos“** für Streaming-Dienste, Mitgliedschaften und andere Abos.
+- **Bereits gekündigt:** In jedem Vertrag gibt es den Haken „Vertrag ist bereits gekündigt“ mit dem Datum, zu dem er ausläuft. Vorgeschlagen wird das nächstmögliche Vertragsende, es lässt sich ändern. Statt „Kündbar bis …“ steht dann „Bereits gekündigt, läuft aus zum …“, und der Vertrag zählt nicht mehr bei der nächsten Kündigungsfrist. Ist das Datum vorbei, fällt er aus den Gesamtkosten heraus.
 
 ## Neu in Version 1.2.1
 

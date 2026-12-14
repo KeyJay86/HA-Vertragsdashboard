@@ -28,6 +28,11 @@ Alle Vertragsdaten bleiben lokal in Home Assistant (`/config/.storage/vertraege.
 
 Voraussetzung: [HACS](https://hacs.xyz/docs/use/) ist in Home Assistant installiert.
 
+1. HACS öffnen und oben in der Suche „Verträge“ eingeben.
+2. **Verträge (Art Deco)** öffnen → **Herunterladen**.
+
+**Falls die Integration in der Suche nicht erscheint** (zum Beispiel bei einer älteren HACS-Version), kannst du das Repository von Hand hinzufügen:
+
 1. HACS öffnen → oben rechts ⋮ → **Benutzerdefinierte Repositories**.
 2. Repository: `https://github.com/KeyJay86/HA-Vertragsdashboard`, Typ: **Integration** → **Hinzufügen**.
 3. In HACS nach „Verträge“ suchen → **Herunterladen**.
